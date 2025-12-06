@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Added Favicon (Gift Box Emoji) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎁</text></svg>">
+    <title>Grab Your Gift Card | Premium Rewards</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for Icons (Placeholders until you add images) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-glow: radial-gradient(circle, rgba(124, 58, 237, 0.4) 0%, rgba(0, 0, 0, 0) 70%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+        }
+
+        body {
+            background-color: #050505;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Canvas Background */
+        #star-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+            transform: skewX(-25deg);
+            transition: 0.5s;
+        }
+
+        .glass-card:hover::before {
+            left: 150%;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 20px rgba(124, 58, 237, 0.2);
+        }
+
+        /* Glitch Text Effect */
+        .glitch-text {
+            position: relative;
+        }
+        
+        /* Terminal / Generator Styles */
+        .console-text {
+            font-family: 'Space Mono', monospace;
+            color: var(--neon-green);
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            box-shadow: 0 0 20px var(--neon-blue);
+            transition: width 0.3s ease;
+        }
+
+        /* Custom Animations */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px var(--neon-blue); }
+            50% { box-shadow: 0 0 25px var(--neon-blue), 0 0 10px var(--neon-pink); }
+        }
+
+        .animate-pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+
+        /* Utility classes for content switching */
+        .hidden-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .visible-section {
+            display: block;
+            animation: fadeIn 0.6s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .code-display {
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 2px;
+            background: rgba(0,0,0,0.6);
+            border: 1px dashed var(--neon-blue);
+        }
+
+        .blur-code {
+            color: transparent;
+            text-shadow: 0 0 8px rgba(255,255,255,0.8);
+        }
+        /* --- PASTE THIS NEW CODE FOR NEON BORDERS --- */
+        
+        /* 1. The Outer Wrapper (Defines the border thickness with padding) */
+        .neon-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem; 
+            padding: 3px; /* Border thickness */
+            background: transparent;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        /* 2. The Spinning Gradient Layer (Behind the content) */
+        .neon-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(
+                from 0deg, 
+                transparent 0%, 
+                var(--neon-blue) 20%, 
+                transparent 40%, 
+                var(--neon-pink) 60%, 
+                transparent 80%,
+                var(--neon-green) 90%,
+                transparent 100%
+            );
+            animation: border-spin 4s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes border-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 3. The Inner Content (Sits ON TOP of the spinner) */
+        .card-content {
+            background: #0a0a0a; /* Dark background covers the middle */
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            border-radius: calc(1rem - 3px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        /* Hover Effects */
+        .neon-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+        }
+        
+        .neon-card:hover .card-content {
+            background: #111;
+        }
+        
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col items-center">
+
+    <!-- Background Canvas -->
+    <canvas id="star-canvas"></canvas>
+
+    <!-- Navigation / Header -->
+    <nav class="w-full p-6 flex justify-center z-10 relative">
+        <div class="glass-card px-8 py-3 rounded-full flex items-center gap-3">
+            <i class="fa-solid fa-gift text-purple-400 text-2xl animate-bounce"></i>
+            <h1 class="text-2xl font-bold tracking-wider uppercase bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400">
+                Grab Your Gift Card
+            </h1>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto px-4 py-8 flex-grow flex flex-col items-center justify-center z-10 w-full max-w-6xl">
+
+        <!-- STEP 1: Brand Selection Grid -->
+        <div id="step-brand" class="visible-section w-full text-center">
+            <h2 class="text-4xl md:text-6xl font-extrabold mb-4 text-white drop-shadow-lg">
+                Choose Your Reward
+            </h2>
+            <p class="text-gray-400 text-lg mb-12 max-w-2xl mx-auto">
+                Select a platform below to begin the generation process. Our premium sponsors have unlocked limited-time rewards.
+            </p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 w-full">
+                <!-- Cards will be injected here by JS -->
+            </div>
+        </div>
+
+        <!-- STEP 2: Value Selection -->
+        <div id="step-value" class="hidden-section w-full text-center max-w-4xl">
+            <button onclick="goBack('step-brand')" class="mb-8 text-gray-400 hover:text-white transition flex items-center gap-2 mx-auto">
+                <i class="fa-solid fa-arrow-left"></i> Back to Brands
+            </button>
+            
+            <div id="selected-brand-display" class="mb-8">
+                <!-- Selected brand icon/logo appears here -->
+            </div>
+
+            <h2 class="text-3xl md:text-5xl font-bold mb-10">Select Card Value</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Value Cards -->
+                <!-- Value $25 -->
+<div onclick="startGeneration(25)" class="neon-card group min-h-[200px]">
+    <div class="card-content p-6">
+        <div class="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-green-400 to-blue-500 mb-2">$25</div>
+        <div class="text-gray-400 group-hover:text-white transition">Starter Pack</div>
+    </div>
+</div>
+
+<!-- Value $50 -->
+<div onclick="startGeneration(50)" class="neon-card group min-h-[200px]">
+    <div class="card-content p-6 border border-purple-500/10">
+        <div class="absolute top-0 right-0 bg-purple-600 text-xs px-2 py-1 rounded-bl-lg">POPULAR</div>
+        <div class="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-purple-400 to-pink-500 mb-2">$50</div>
+        <div class="text-gray-400 group-hover:text-white transition">Standard Pack</div>
+    </div>
+</div>
+
+<!-- Value $100 -->
+<div onclick="startGeneration(100)" class="neon-card group min-h-[200px]">
+    <div class="card-content p-6">
+        <div class="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-yellow-400 to-red-500 mb-2">$100</div>
+        <div class="text-gray-400 group-hover:text-white transition">Ultimate Pack</div>
+    </div>
+</div>
+        </div>
+
+        <!-- STEP 3 & 4: Generator & Result Modal (Overlay) -->
+        <div id="generator-modal" class="fixed inset-0 bg-black/90 backdrop-blur-xl z-50 hidden flex items-center justify-center p-4">
+            <div class="glass-card w-full max-w-lg rounded-3xl p-8 relative border border-gray-700">
+                
+                <!-- Close Button (Only appears at end) -->
+                <button id="close-modal" onclick="closeModal()" class="hidden absolute top-4 right-4 text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+
+                <!-- Processing View -->
+                <div id="process-view" class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 relative">
+                        <div class="absolute inset-0 rounded-full border-4 border-gray-800"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-t-transparent border-purple-500 animate-spin"></div>
+                        <i class="fa-solid fa-server absolute inset-0 flex items-center justify-center text-gray-500"></i>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold mb-2">Connecting to Server...</h3>
+                    <div class="console-text text-sm h-6 mb-6 text-green-400" id="console-log">Initializing handshake...</div>
+                    
+                    <div class="progress-bar-container h-4 w-full bg-gray-800 rounded-full">
+                        <div id="progress-fill" class="progress-fill h-full w-0 rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Success/Final View -->
+                <div id="success-view" class="hidden text-center">
+                    <div class="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
+                        <i class="fa-solid fa-check text-green-400 text-3xl"></i>
+                    </div>
+
+                    <h3 class="text-2xl font-bold mb-2">Code Generated Successfully</h3>
+                    <p class="text-gray-400 mb-6 text-sm">Your card is reserved for 5 minutes.</p>
+
+                    <!-- The Fake Code -->
+                    <div class="code-display p-4 rounded-lg mb-6 text-xl md:text-2xl font-bold relative overflow-hidden group">
+                        <span id="final-code-prefix">XXXX-XXXX-XXXX-</span><span class="text-red-500">****</span>
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] animate-[shimmer_2s_infinite]"></div>
+                    </div>
+
+                    <p class="text-xs text-gray-500 mb-6">
+                        <i class="fa-solid fa-lock text-yellow-500 mr-1"></i> Human Verification Required to reveal the last 4 digits.
+                    </p>
+
+                    <a href="https://google.com" target="_blank" class="block w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold text-lg shadow-[0_0_20px_rgba(124,58,237,0.5)] transition transform hover:scale-105 animate-pulse-glow">
+                        Complete Task to Unlock
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="w-full text-center p-6 text-gray-600 text-sm z-10">
+        &copy; 2023 Grab Your Gift Card. All rights reserved. <br>
+        <span class="text-xs">This website is for marketing purpose only.</span>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        /* -----------------------------------------------------------
+           1. DATA CONFIGURATION
+           Add your real image URLs in the 'image' fields below later.
+           Currently using FontAwesome icons as stylish placeholders.
+        ----------------------------------------------------------- */
+        const brands = [
+            { 
+                id: 'amazon', 
+                name: 'Amazon', 
+                color: 'from-orange-400 to-yellow-500', 
+                icon: 'fa-amazon',
+                image: './amazon.png'
+            },
+            { 
+                id: 'psn', 
+                name: 'PlayStation', 
+                color: 'from-blue-600 to-blue-400', 
+                icon: 'fa-playstation',
+                image: './playstation.png'
+            },
+            { 
+                id: 'xbox', 
+                name: 'Xbox', 
+                color: 'from-green-600 to-green-400', 
+                icon: 'fa-xbox',
+                image: './xbox.png'
+            },
+            { 
+                id: 'steam', 
+                name: 'Steam', 
+                color: 'from-blue-900 to-blue-700', 
+                icon: 'fa-steam',
+                image: './steam.png'
+            },
+            { 
+                id: 'google', 
+                name: 'Google Play', 
+                color: 'from-green-400 via-blue-500 to-red-500', 
+                icon: 'fa-google-play',
+                image: './playstore.png'
+            },
+            { 
+                id: 'apple', 
+                name: 'Apple Store', 
+                color: 'from-gray-400 to-gray-200', 
+                icon: 'fa-apple',
+                image: './apple.jpg'
+            }
+        ];
+
+        let currentBrand = null;
+        let currentValue = 0;
+
+        /* -----------------------------------------------------------
+           2. INITIALIZATION & RENDERING
+        ----------------------------------------------------------- */
+        const brandGrid = document.querySelector('#step-brand .grid');
+        const stepBrand = document.getElementById('step-brand');
+        const stepValue = document.getElementById('step-value');
+        const brandDisplay = document.getElementById('selected-brand-display');
+
+        function renderBrands() {
+            brandGrid.innerHTML = brands.map(brand => `
+    <div onclick="selectBrand('${brand.id}')" class="neon-card group min-h-[220px]">
+        <div class="card-content p-6">
+            <div class="w-24 h-24 rounded-full bg-gradient-to-br ${brand.color} flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition duration-300">
+                ${brand.image 
+                    ? `<img src="${brand.image}" alt="${brand.name}" class="w-16 h-16 object-contain">` 
+                    : `<i class="fa-brands ${brand.icon} text-4xl text-white"></i>`
+                }
+            </div>
+            <h3 class="text-2xl font-bold group-hover:text-purple-400 transition">${brand.name}</h3>
+            <div class="mt-4 px-4 py-1 rounded-full border border-gray-600 text-xs text-gray-400 group-hover:border-purple-500 group-hover:text-purple-300 transition">
+                Available Now
+            </div>
+        </div>
+    </div>
+`).join('');
+        }
+
+        renderBrands();
+
+        /* -----------------------------------------------------------
+           3. NAVIGATION LOGIC
+        ----------------------------------------------------------- */
+        window.selectBrand = (id) => {
+            currentBrand = brands.find(b => b.id === id);
+            
+            // Render selected brand logo in next step
+            brandDisplay.innerHTML = `
+                <div class="inline-flex items-center gap-4 px-6 py-3 rounded-full bg-white/5 border border-white/10">
+                    <i class="fa-brands ${currentBrand.icon} text-2xl"></i>
+                    <span class="text-xl font-bold">${currentBrand.name}</span>
+                </div>
+            `;
+
+            switchSection(stepBrand, stepValue);
+        };
+
+        window.goBack = (targetId) => {
+            if (targetId === 'step-brand') {
+                switchSection(stepValue, stepBrand);
+            }
+        };
+
+        function switchSection(hideEl, showEl) {
+            hideEl.classList.remove('visible-section');
+            hideEl.classList.add('hidden-section');
+            
+            setTimeout(() => {
+                hideEl.style.display = 'none';
+                showEl.style.display = 'block';
+                // Small delay to allow display:block to apply before opacity transition
+                requestAnimationFrame(() => {
+                    showEl.classList.remove('hidden-section');
+                    showEl.classList.add('visible-section');
+                });
+            }, 500);
+        }
+
+        /* -----------------------------------------------------------
+           4. GENERATOR LOGIC
+        ----------------------------------------------------------- */
+        const modal = document.getElementById('generator-modal');
+        const processView = document.getElementById('process-view');
+        const successView = document.getElementById('success-view');
+        const progressBar = document.getElementById('progress-fill');
+        const consoleLog = document.getElementById('console-log');
+        const finalCodePrefix = document.getElementById('final-code-prefix');
+
+        window.startGeneration = (value) => {
+            currentValue = value;
+            modal.classList.remove('hidden');
+            processView.classList.remove('hidden');
+            successView.classList.add('hidden');
+            progressBar.style.width = '0%';
+            
+            runConsoleSimulation();
+        };
+
+        function generateRandomString(length) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        function runConsoleSimulation() {
+            const logs = [
+                "Connecting to secure server...",
+                "Validating request ID...",
+                `Searching ${currentBrand.name} database...`,
+                "Encrypting connection (AES-256)...",
+                "Bypassing firewall...",
+                `Allocating $${currentValue} fund code...`,
+                "Verifying unused keys...",
+                "Key found! Decrypting...",
+                "Finalizing generation..."
+            ];
+
+            let step = 0;
+            const totalSteps = logs.length;
+            const duration = 5000; // 5 seconds total
+            const stepTime = duration / totalSteps;
+
+            const interval = setInterval(() => {
+                if (step >= totalSteps) {
+                    clearInterval(interval);
+                    completeGeneration();
+                    return;
+                }
+
+                // Update text
+                consoleLog.innerText = logs[step];
+                
+                // Update Progress Bar
+                const progress = ((step + 1) / totalSteps) * 100;
+                progressBar.style.width = `${progress}%`;
+
+                step++;
+            }, stepTime);
+        }
+
+        function completeGeneration() {
+            // Wait a moment at 100%
+            setTimeout(() => {
+                processView.classList.add('hidden');
+                successView.classList.remove('hidden');
+                
+                // Generate Fake Code
+                const seg1 = generateRandomString(4);
+                const seg2 = generateRandomString(4);
+                const seg3 = generateRandomString(4);
+                finalCodePrefix.innerText = `${seg1}-${seg2}-${seg3}-`;
+                
+            }, 500);
+        }
+
+        /* -----------------------------------------------------------
+           5. CANVAS PARTICLE SYSTEM (The "Twinkle" Effect)
+        ----------------------------------------------------------- */
+        const canvas = document.getElementById('star-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 2;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.color = this.randomColor();
+                this.alpha = Math.random();
+                this.fadingOut = Math.random() > 0.5;
+            }
+
+            randomColor() {
+                const colors = ['#00f3ff', '#bc13fe', '#ffffff', '#0aff68'];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.fadingOut) {
+                    this.alpha -= 0.005;
+                    if (this.alpha <= 0) {
+                        this.alpha = 0;
+                        this.fadingOut = false;
+                        this.reset(); // Respawn
+                    }
+                } else {
+                    this.alpha += 0.005;
+                    if (this.alpha >= 1) {
+                        this.alpha = 1;
+                        this.fadingOut = true;
+                    }
+                }
+
+                // Wrap around screen
+                if (this.x < 0) this.x = width;
+                if (this.x > width) this.x = 0;
+                if (this.y < 0) this.y = height;
+                if (this.y > height) this.y = 0;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const particleCount = (width * height) / 10000; // Density
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            resize();
+            initParticles();
+        });
+
+        // Start Canvas
+        resize();
+        initParticles();
+        animate();
+
+    </script>
+</body>
+</html>
