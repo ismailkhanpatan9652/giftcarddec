@@ -1,6 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- ======= FREE PROTECTION BUNDLE (paste at top of <head>) ======= -->
+<script>
+/* Basic anti-inspect + anti-view-source + auto-obfuscation helper */
+
+/* 1) Block context menu & common shortcuts */
+(function antiShortcuts(){
+  document.addEventListener('contextmenu', e => e.preventDefault(), {passive:false});
+  window.addEventListener('keydown', function(e){
+    // F12, Ctrl+Shift+I, Ctrl+Shift+C, Ctrl+U, Ctrl+S, Ctrl+Shift+J
+    if (e.keyCode === 123) e.preventDefault(); // F12
+    if (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) e.preventDefault();
+    if (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83)) e.preventDefault(); // Ctrl+U, Ctrl+S
+  }, {passive:false});
+})();
+
+/* 2) DevTools detection: if open, clear page (aggressive) */
+(function detectDevtools(){
+  let last = new Date();
+  const threshold = 100; // ms - tweak for sensitivity
+
+  function devtoolsOpen(){
+    // Timing-based detection (fast occasional check)
+    const start = new Date();
+    debugger; // forces devtools to show timing difference
+    const diff = new Date() - start;
+    return diff > threshold;
+  }
+
+  function checkAndAct(){
+    try{
+      if (devtoolsOpen()) {
+        // wipe page to deter snooping
+        document.documentElement.innerHTML = '<meta charset="utf-8"><title>Access denied</title><style>body{background:#000;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif}</style><div><h1>Access blocked</h1><p>Developer tools detected.</p></div>';
+        // optionally redirect away:
+        // window.location.href = 'about:blank';
+      }
+    } catch(e){}
+  }
+
+  // Lightweight periodic check (every 1.2s)
+  setInterval(checkAndAct, 1200);
+
+  // Also try to detect window size anomalies DevTools can create (optional)
+  (function sizeWatcher(){
+    const original = { w: window.outerWidth, h: window.outerHeight };
+    setInterval(() => {
+      // if outer dimension changes drastically, suspect devtools/undocking
+      if (Math.abs(window.outerWidth - original.w) > 200 || Math.abs(window.outerHeight - original.h) > 200) {
+        checkAndAct();
+      }
+    }, 1500);
+  })();
+})();
+
+/* 3) Simple tamper-protection: detect script removal / console open */
+(function tamperGuard(){
+  const marker = '_protected_marker_2025';
+  window[marker] = true;
+
+  setInterval(()=>{
+    try {
+      if (!window[marker]) {
+        // if someone removed variables from console, wipe or reload
+        document.documentElement.innerHTML = '<title>Protected</title><style>body{background:#000;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif}</style><div><h1>Page Protected</h1></div>';
+      }
+    } catch(e){}
+  }, 1000);
+})();
+</script>
+<!-- ======= END PROTECTION BUNDLE ======= -->
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Added Favicon (Gift Box Emoji) -->
@@ -324,9 +395,11 @@
                         <i class="fa-solid fa-lock text-yellow-500 mr-1"></i> Human Verification Required to reveal the last 4 digits.
                     </p>
 
-                    <a href="https://google.com" target="_blank" class="block w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold text-lg shadow-[0_0_20px_rgba(124,58,237,0.5)] transition transform hover:scale-105 animate-pulse-glow">
-                        Complete Task to Unlock
-                    </a>
+                    <a id="offer-btn" href="#" target="_blank"
+   class="block w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold text-lg shadow-[0_0_20px_rgba(124,58,237,0.5)] transition transform hover:scale-105 animate-pulse-glow">
+   Complete Task to Unlock
+</a>
+
                 </div>
 
             </div>
@@ -347,49 +420,55 @@
            Currently using FontAwesome icons as stylish placeholders.
         ----------------------------------------------------------- */
         const brands = [
-            { 
-                id: 'amazon', 
-                name: 'Amazon', 
-                color: 'from-orange-400 to-yellow-500', 
-                icon: 'fa-amazon',
-                image: './amazon.png'
-            },
-            { 
-                id: 'psn', 
-                name: 'PlayStation', 
-                color: 'from-blue-600 to-blue-400', 
-                icon: 'fa-playstation',
-                image: './playstation.png'
-            },
-            { 
-                id: 'xbox', 
-                name: 'Xbox', 
-                color: 'from-green-600 to-green-400', 
-                icon: 'fa-xbox',
-                image: './xbox.png'
-            },
-            { 
-                id: 'steam', 
-                name: 'Steam', 
-                color: 'from-blue-900 to-blue-700', 
-                icon: 'fa-steam',
-                image: './steam.png'
-            },
-            { 
-                id: 'google', 
-                name: 'Google Play', 
-                color: 'from-green-400 via-blue-500 to-red-500', 
-                icon: 'fa-google-play',
-                image: './playstore.png'
-            },
-            { 
-                id: 'apple', 
-                name: 'Apple Store', 
-                color: 'from-gray-400 to-gray-200', 
-                icon: 'fa-apple',
-                image: './apple.jpg'
-            }
-        ];
+    { 
+        id: 'amazon', 
+        name: 'Amazon', 
+        color: 'from-orange-400 to-yellow-500', 
+        icon: 'fa-amazon',
+        image: './amazon.png',
+        offer: 'https://ogads.com/'
+    },
+    { 
+        id: 'psn', 
+        name: 'PlayStation', 
+        color: 'from-blue-600 to-blue-400', 
+        icon: 'fa-playstation',
+        image: './playstation.png',
+        offer: 'https://www.arroyomedia.com/'
+    },
+    { 
+        id: 'xbox', 
+        name: 'Xbox', 
+        color: 'from-green-600 to-green-400', 
+        icon: 'fa-xbox',
+        image: './xbox.png',
+        offer: 'https://maxbounty.com/'
+    },
+    { 
+        id: 'steam', 
+        name: 'Steam', 
+        color: 'from-blue-900 to-blue-700', 
+        icon: 'fa-steam',
+        image: './steam.png',
+        offer: 'https://www.cpagrip.com/'
+    },
+    { 
+        id: 'google', 
+        name: 'Google Play', 
+        color: 'from-green-400 via-blue-500 to-red-500', 
+        icon: 'fa-google-play',
+        image: './playstore.png',
+        offer: 'https://www.cpalead.com/'
+    },
+    { 
+        id: 'apple', 
+        name: 'Apple Store', 
+        color: 'from-gray-400 to-gray-200', 
+        icon: 'fa-apple',
+        image: './apple.jpg',
+        offer: 'https://leadbit.com/'
+    }
+];
 
         let currentBrand = null;
         let currentValue = 0;
@@ -537,6 +616,10 @@
                 const seg2 = generateRandomString(4);
                 const seg3 = generateRandomString(4);
                 finalCodePrefix.innerText = `${seg1}-${seg2}-${seg3}-`;
+
+                // Update CPA offer button with brand-specific link
+document.getElementById('offer-btn').href = currentBrand.offer;
+
                 
             }, 500);
         }
